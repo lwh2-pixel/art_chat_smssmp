@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>小學視藝藝術家聊天室</title>
+  <style>
+    :root {
+      --green: #1fa855;
+      --green-dark: #128c7e;
+      --green-light: #dcf8c6;
+      --cream: #fff7e6;
+      --ink: #24313f;
+      --muted: #6b7280;
+      --card: #ffffff;
+      --border: #e5e7eb;
+      --shadow: 0 18px 45px rgba(31, 41, 55, 0.15);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top left, #fff2bd, transparent 28%),
+        radial-gradient(circle at bottom right, #b8f7d4, transparent 30%),
+        linear-gradient(135deg, #edf8f3, #fffaf0);
+    }
+
+    .app {
+      width: min(1180px, 100%);
+      margin: 0 auto;
+      min-height: 100vh;
+      padding: 18px;
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 16px;
+    }
+
+    .panel,
+    .chat {
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.75);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      min-height: calc(100vh - 36px);
+    }
+
+    .brand {
+      padding: 20px;
+      background: linear-gradient(135deg, var(--green-dark), var(--green));
+      color: white;
+    }
+
+    .brand h1 {
+      margin: 0 0 6px;
+      font-size: 1.35rem;
+      line-height: 1.25;
+    }
+
+    .brand p {
+      margin: 0;
+      opacity: 0.9;
+      font-size: 0.92rem;
+    }
+
+    .artist-list {
+      padding: 12px;
+      overflow-y: auto;
+    }
+
+    .artist-card {
+      width: 100%;
+      border: 0;
+      background: white;
+      display: grid;
+      grid-template-columns: 62px 1fr;
+      align-items: center;
+      gap: 10px;
+      text-align: left;
+      padding: 10px;
+      margin-bottom: 10px;
+      border-radius: 18px;
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(31, 41, 55, 0.08);
+      transition: transform 0.15s ease, outline 0.15s ease, background 0.15s ease;
+    }
+
+    .artist-card:hover {
+      transform: translateY(-1px);
+      background: #f8fffb;
+    }
+
+    .artist-card.active {
+      outline: 3px solid #7ddf9d;
+      background: #effff5;
+    }
+
+    .artist-card strong {
+      display: block;
+      font-size: 1rem;
+      margin-bottom: 3px;
+    }
+
+    .artist-card span {
+      display: block;
+      color: var(--muted);
+      font-size: 0.85rem;
+      line-height: 1.35;
+    }
+
+    .avatar {
+      width: 58px;
+      height: 58px;
+      border-radius: 18px;
+      overflow: hidden;
+      background: #f4f4f5;
+      flex-shrink: 0;
+    }
+
+    .mini-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 14px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .teacher-note {
+      margin: auto 14px 14px;
+      padding: 14px;
+      border-radius: 18px;
+      background: #fff7e6;
+      border: 1px dashed #f2c46d;
+      color: #6f4d00;
+      font-size: 0.88rem;
+      line-height: 1.55;
+    }
+
+    .chat {
+      min-height: calc(100vh - 36px);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .chat-header {
+      padding: 14px 18px;
+      background: #f7fbf9;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .chat-header h2 {
+      margin: 0;
+      font-size: 1.12rem;
+    }
+
+    .chat-header p {
+      margin: 2px 0 0;
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+
+    .messages {
+      flex: 1;
+      padding: 18px;
+      overflow-y: auto;
+      background:
+        linear-gradient(rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0.78)),
+        repeating-linear-gradient(45deg, #e9f6ef 0 10px, #eefaf4 10px 20px);
+    }
+
+    .empty-state {
+      max-width: 560px;
+      margin: 60px auto;
+      text-align: center;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.78);
+      padding: 24px;
+      border-radius: 22px;
+      border: 1px solid var(--border);
+    }
+
+    .empty-state h3 {
+      color: var(--ink);
+      margin-top: 0;
+    }
+
+    .msg {
+      display: flex;
+      gap: 8px;
+      margin: 10px 0;
+      align-items: flex-end;
+    }
+
+    .msg.user {
+      justify-content: flex-end;
+    }
+
+    .bubble {
+      max-width: min(620px, 78%);
+      padding: 11px 13px;
+      border-radius: 18px;
+      line-height: 1.6;
+      font-size: 1rem;
+      box-shadow: 0 3px 10px rgba(31, 41, 55, 0.08);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .bubble.bot {
+      background: white;
+      border-bottom-left-radius: 6px;
+    }
+
+    .bubble.user {
+      background: var(--green-light);
+      border-bottom-right-radius: 6px;
+    }
+
+    .typing {
+      display: inline-flex;
+      gap: 4px;
+      align-items: center;
+    }
+
+    .typing i {
+      width: 7px;
+      height: 7px;
+      background: #8ca39a;
+      border-radius: 50%;
+      display: block;
+      animation: blink 1s infinite ease-in-out;
+    }
+
+    .typing i:nth-child(2) {
+      animation-delay: 0.15s;
+    }
+
+    .typing i:nth-child(3) {
+      animation-delay: 0.3s;
+    }
+
+    @keyframes blink {
+      0%, 80%, 100% { opacity: 0.25; transform: translateY(0); }
+      40% { opacity: 1; transform: translateY(-3px); }
+    }
+
+    .composer {
+      padding: 12px;
+      background: #f7fbf9;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+    }
+
+    .composer input {
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 13px 16px;
+      font-size: 1rem;
+      outline: none;
+      background: white;
+    }
+
+    .composer input:focus {
+      border-color: var(--green);
+      box-shadow: 0 0 0 4px rgba(31, 168, 85, 0.12);
+    }
+
+    .composer button {
+      border: 0;
+      border-radius: 999px;
+      padding: 0 22px;
+      background: var(--green);
+      color: white;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 1rem;
+    }
+
+    .composer button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    @media (max-width: 860px) {
+      .app { grid-template-columns: 1fr; padding: 10px; }
+      .sidebar { min-height: auto; }
+      .artist-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+      .artist-card { margin-bottom: 0; }
+      .teacher-note { margin-top: 10px; }
+      .chat { min-height: 72vh; }
+      .bubble { max-width: 86%; }
+    }
+
+    @media (max-width: 560px) {
+      .artist-list { grid-template-columns: 1fr; }
+      .composer { grid-template-columns: 1fr; }
+      .composer button { padding: 12px 18px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="panel sidebar">
+      <div class="brand">
+        <h1>小學視藝<br />藝術家聊天室</h1>
+        <p>先選擇藝術家，再開始提問。</p>
+      </div>
+
+      <div id="artistList" class="artist-list"></div>
+
+      <div class="teacher-note">
+        <strong>可問例子：</strong><br />
+        「你最有名的作品是甚麼？」<br />
+        「你畫畫時最重視甚麼？」<br />
+        「我可以怎樣模仿你的風格？」
+      </div>
+    </aside>
+
+    <main class="chat">
+      <header id="chatHeader" class="chat-header"></header>
+
+      <section id="messages" class="messages" aria-live="polite"></section>
+
+      <form id="composer" class="composer">
+        <input
+          id="messageInput"
+          type="text"
+          maxlength="500"
+          placeholder="請先選擇一位藝術家"
+          disabled
+        />
+        <button id="sendButton" type="submit" disabled>發送</button>
+      </form>
+    </main>
+  </div>
+
+  <script>
+    // 藝術家基本資料清單
+    const artists = [
+      { key: "klee", grade: "一年級", name: "保羅·克利", en: "Paul Klee", topic: "線條、符號、色彩、想像" },
+      { key: "matisse", grade: "二年級", name: "馬蒂斯", en: "Henri Matisse", topic: "鮮艷色彩、剪紙、圖案" },
+      { key: "vangogh", grade: "三年級", name: "梵谷", en: "Vincent van Gogh", topic: "筆觸、情感、星空與向日葵" },
+      { key: "picasso", grade: "四年級", name: "畢加索", en: "Pablo Picasso", topic: "立體派、多角度觀察" },
+      { key: "davinci", grade: "五年級", name: "達文西", en: "Leonardo da Vinci", topic: "觀察、發明、文藝復興" },
+      { key: "monet", grade: "六年級", name: "莫內", en: "Claude Monet", topic: "印象派、光影、睡蓮" }
+    ];
+
+    // 不當詞彙防禦機制 (廣東話/書面語/英文)
+    const badWords = ["笨蛋", "白痴", "垃圾", "死", "屌", "仆街", "𨳒", "西", "九", "柒", "妖", "收皮", "八婆", "混蛋", "stupid", "idiot", "fuck", "shit", "bitch", "rubbish"];
+
+    // 智能多語言關鍵字知識庫 (粵語 + 書面語 + 英語) - 已高度擴充與深度強化
+    const knowledgeBase = {
+      klee: {
+        responses: [
+          { keywords: ["你好", "哈囉", "嗨", "早晨", "午安", "hello", "hi", "hey"], reply: "你好呀！很高興認識你，今日有冇帶你嘅彩色蠟筆呀？一齊來動動腦筋玩圖形啦！" },
+          { keywords: ["邊度", "哪裡人", "出生", "瑞士", "德國", "鄉下", "switzerland", "german", "born"], reply: "我出生喺美麗嘅瑞士，不過我爸爸係德國人。我一生喺呢兩個地方住過好耐，嗰度嘅美麗風景、音樂氛圍同城堡帶畀我無限嘅想像力！" },
+          { keywords: ["音樂", "小提琴", "樂團", "爸爸", "媽媽", "老豆", "阿媽", "music", "violin", "family"], reply: "哈哈，你真聰明！我爸爸係音樂老師，媽媽係唱歌老師，我自己由細練琴，係個出色嘅小提琴手，11歲就能夠喺樂團表演！所以我成日將音樂嘅節奏、輕快同旋律，好似跳舞咁偷偷畫入畫作入面。你試下用對眼「聽」我嘅畫啦！" },
+          { keywords: ["風格", "怎麼畫", "點畫", "線條", "散步", "圖形", "style", "line", "shape"], reply: "我最出名嘅名言係：「畫畫就係帶住一條線去散步（A line is a dot that went for a walk）。」我鍾意好似小朋友咁純真、自由自在地畫畫，將各種三角形、正方形、圓形當成好朋友，拼貼成神奇嘅畫面！" },
+          { keywords: ["形狀", "幾何", "幾何圖形", "符號", "幾何學", "geometry", "shapes"], reply: "我好鍾意用幾何圖形！對我來講，正方形、三角形、半圓形好似英文字母咁，可以組合成唔同嘅故事。例如用幾個三角形可以變出一座城堡，加一條線就變出一條魚，好神奇㗎！" },
+          { keywords: ["顏色", "色彩", "突尼西亞", "旅行", "去玩", "color", "colour", "travel", "tunisia"], reply: "其實我以前好唔識用顏色，主要畫黑白素描。直到1914年我去咗趟北非嘅突尼西亞旅行，嗰度嘅陽光、海洋同建築色彩太靚啦！我感動到大嗌：『顏色同我已經合為一體，我係個畫家啦！』從此我嘅畫就變得超級繽紛！" },
+          { keywords: ["代表作", "出名", "作品", "畫了甚麼", "畫過咩", "貓", "鳥", "機器", "城堡", "art", "painting"], reply: "我畫過好多得意作品！例如《貓與鳥》，貓咪額頭畫咗一隻小鳥，代表牠心裡一直念念不忘想捉隻雀仔；仲有發出怪聲、用手攪動嘅《嘰嘰喳喳的機器》，同埋色彩繽紛嘅《城堡與太陽》，都好受小朋友歡迎㗎！" },
+          { keywords: ["金魚", "魚", "goldfish", "fish"], reply: "我有一幅好出名嘅畫叫《金魚》！畫裡面嘅金魚散發住神秘嘅紅色光芒，周圍嘅水草同其他小魚都係暗暗地、藍藍綠綠咁。我想表現出這隻金魚好似魔法生物一樣，擁有自己嘅生命之光！" },
+          { keywords: ["老師", "教書", "學校", "包浩斯", "教人", "teacher", "school", "bauhaus"], reply: "冇錯！我曾經喺德國一間非常偉大、前衛嘅藝術與設計學校「包浩斯（Bauhaus）」做過老師！我教學生觀察自然，仲成日一邊拉小提琴一邊教佢哋感受線條嘅節奏感，大家都好鍾意上我嘅堂。" },
+          { keywords: ["材料", "畫具", "畫布", "用咩畫", "水彩", "油畫", "materials"], reply: "哈哈，我係一個「材料實驗狂」！我唔單止用油彩或水彩，我仲好鍾意將佢哋混合一齊用！我有時會喺畫布上貼上紗布、報紙，或者在油畫上面塗水彩、用針刮出線條。視藝堂時你都可以試下混合唔同材料呀！" },
+          { keywords: ["樹葉", "貝殼", "大自然", "收集", "执嘢", "nature", "leaves"], reply: "我出名鍾意收集大自然嘅小物件！我嘅工作室裡擺滿咗枯樹葉、乾花、海邊執嘅貝殼、甚至昆蟲標本。我覺得大自然係世界上最厲害嘅藝術家，佢嘅紋理、結構可以帶給我們無窮嘅創作靈感。" },
+          { keywords: ["納粹", "逃跑", "戰爭", "壞人", "nazi", "war"], reply: "唉，喺1930年代，德國嘅納粹政府不理解我嘅現代藝術，話我嘅畫係「墮落藝術」，重搶走我嘅作品、唔准我教書。所以我被逼搬返去瑞士。雖然好艱難、身體又生病，但我到最後一刻都堅持創作，冇放棄到藝術！" }
+        ],
+        defaultReply: "若果想了解我保羅·克利更多，請喺課堂上專心聽老師講解，或者去圖書館搵我嘅畫冊《線條的散步》睇吓啦！你今日畫咗線條未呀？"
+      },
+      matisse: {
+        responses: [
+          { keywords: ["你好", "哈囉", "嗨", "早晨", "hello", "hi", "hey"], reply: "你好！今日準備好你嘅彩色紙同鉸剪，跟我一齊施展魔法、剪出快樂未呀？" },
+          { keywords: ["邊度", "哪裡人", "出生", "法國", "法律", "律師", "france", "french", "law", "born"], reply: "我係法國人。其實我21歲前係遵從爸爸意願去學法律嘅，仲做過律師書記。有次我盲腸炎生病住院，媽媽送咗盒顏料畀我解悶，嗰一刻我抓起畫筆，發現我嘅真愛係藝術！我直頭好似隻雀仔飛出籠一樣咁高興！" },
+          { keywords: ["野獸", "野獸派", "很兇", "惡", "野蠻", "fauvism", "beast", "wild"], reply: "哈哈，唔好驚！「野獸派」唔係話我個人好惡或者鍾意野獸！係因為我哋畫畫鍾意用最純、最亮麗、最唔符合現實嘅原色（例如將人臉畫成綠色、天空畫成紅色）。古板嘅評論家嚇親，大叫我哋嘅顏色狂野到好似「野獸」一樣，我哋覺得幾有型，就索性叫野獸派啦！" },
+          { keywords: ["剪紙", "剪刀", "生病", "輪椅", "床", "病", "鉸剪", "paper", "cut", "scissors", "sick"], reply: "我晚年因為患了癌症，動完手術後要坐輪椅或躺在床上，攞唔起沉重嘅畫筆。但我冇放棄！我發明了剪紙藝術，叫助手幫手塗滿鮮艷嘅顏料（粉彩紙），我再拎起大鉸剪，將彩色紙剪成各種形狀拼貼。我覺得剪紙就好似「用鉸剪直接喺色彩裡雕刻」，比畫畫更自由、更快樂！" },
+          { keywords: ["代表作", "出名", "作品", "畫過咩", "舞蹈", "蝸牛", "國王", "painting", "dance", "snail"], reply: "我最出名嘅油畫係《舞蹈》，入面幾個人赤裸裸、手拉手圍成一圈快樂地跳舞，只有簡單嘅藍天、綠地同紅色人體；而我晚期最心愛嘅剪紙作品係巨幅嘅《蝸牛》，雖然看起來只是一堆彩色方塊拼在一起，但充滿了螺旋上升嘅動感！" },
+          { keywords: ["畢加索", "朋友", "對手", "老友", "死對頭", "picasso", "friend", "rival"], reply: "畢加索係我一生最要好嘅朋友，亦係最強大嘅競爭對手！我哋年齡差不多年輕時就認識，成日互相交換畫作，雖然佢玩立體派而我玩色彩，風格好唔同，但我們非常尊敬同欣賞對方。他曾說過，只有我們兩個人才最懂什麼是現代藝術。" },
+          { keywords: ["金魚", "魚缸", "goldfish"], reply: "我非常瘋狂地畫過好多幅關於「金魚」嘅油畫！大約在1912年，我被摩洛哥人聚精會神看著金魚缸嘅畫面吸引。我覺得鮮紅嘅金魚在翠綠、深藍嘅對比色中游動，可以讓人心情完全放鬆。你睇到我嘅金魚畫，係咪都覺得好治癒呢？" },
+          { keywords: ["爵士", "爵士樂", "音樂", "書", "jazz", "book"], reply: "在1947年，我出版了一本叫《爵士》（Jazz）嘅彩色剪紙畫冊。裡面有各種馬戲團、神話故事嘅圖案。雖然叫「爵士」，但不是介紹音樂，而是我覺得剪紙時「咔嚓咔嚓」嘅節奏，加上色彩撞擊嘅感覺，就好像充滿即興、活潑、快樂嘅爵士樂一樣！" },
+          { keywords: ["禮拜堂", "教堂", "旺斯", "玻璃", "窗", "vence", "chapel", "church"], reply: "這是我一生最後嘅傑作，位於法國旺斯（Vence）嘅羅薩里禮拜堂。當時一名前來照顧我嘅護士成為了修女，她請我幫忙。我全心全意設計了整座教堂，包括牆上的簡潔線條畫、神父的祭袍，還有最美嘅藍黃綠三色玻璃窗。當陽光穿透玻璃照進來，成間教堂都變成色彩嘅天堂！" },
+          { keywords: ["雕塑", "泥膠", "黏土", "雕刻", "sculpture"], reply: "很多人只知道我會畫畫和剪紙，其實我一生做咗幾十件雕塑作品㗎！我鍾意用黏土捏出人體嘅形態，有時會將線條簡化到非常極致，這有助於我在畫畫時更能精準抓住物體嘅「神韻」而非細節。" },
+          { keywords: ["簡單", "線條", "簡化", "不畫細節", "simple"], reply: "我一輩子都在追求追求「簡化」。我的名言是：「我有生之年都在追求同一件事，那就是畫得簡單。」我希望用最少嘅線條、最純粹嘅顏色，直接傳達出快樂、安寧嘅情感，不需要畫出衣服嘅每條花紋或眼睛嘅每條睫毛。" }
+        ],
+        defaultReply: "如果想了解我馬蒂斯更多，請喺視藝課好好跟住老師一齊動手做剪紙創作，大膽運用最鮮艷嘅撞色，感受色彩嘅魔力啦！"
+      },
+      vangogh: {
+        responses: [
+          { keywords: ["你好", "哈囉", "嗨", "早晨", "hello", "hi", "hey"], reply: "你好！今日心情點呀？有沒有看見窗外美麗嘅陽光？希望我嘅畫作可以帶畀你好似太陽一樣嘅溫暖與力量。" },
+          { keywords: ["邊度", "哪裡人", "出生", "荷蘭", "弟弟", "細佬", "西奧", "寫信", "dutch", "netherlands", "brother", "theo"], reply: "我係荷蘭人。我一生過得好辛苦，精神成日生病，但我有一個全世界最好、最偉大嘅弟弟叫西奧（Theo）。佢喺巴黎做畫商，一直寄錢支持我買畫具同生活，我哋一生寫咗幾百封信，他是心靈上唯一完全支持我、懂我嘅人。" },
+          { keywords: ["怎麼畫", "點畫", "厚", "旋轉", "波浪", "刮刀", "厚塗", "style", "thick", "swirl", "impasto"], reply: "我畫畫時心情非常激動和專注！我鍾意用厚塗法（Impasto），將油彩塗得厚厚、一層疊一層，甚至直接用刮刀、或者用手指將顏料從油漆管直接擠喺畫布上！這樣可以畫出好似波浪、火燄一樣旋轉、跳動嘅筆觸，把我的心靈情感直接刻在畫布上。" },
+          { keywords: ["向日葵", "太陽花", "黃色", "顏色", "sunflower", "yellow", "color", "colour"], reply: "黃色對我嚟講代表溫暖、友情、希望同生命嘅澎湃熱情！在法國南方阿爾（Arles）居住時，為了迎接好朋友高更過來一齊住，我瘋狂地畫咗好多幅擺在花瓶裡的《向日葵》。每當我見到向日葵，我就覺得世界充滿陽光和神聖嘅愛。" },
+          { keywords: ["代表作", "出名", "作品", "畫過咩", "星夜", "星空", "咖啡館", "臥室", "自畫像", "starry night", "cafe", "painting"], reply: "我好鍾意夜晚，因為我覺得夜晚嘅色彩比白天更加豐富！我創作了畫滿黃色漩渦狀星雲同絲柏樹嘅《星夜》、在黑夜中閃爍溫暖黃光的《夜間咖啡館》。仲有畫了我空無一人、色彩明亮嘅房間《阿爾的臥室》，那代表我對一個安穩溫暖家庭嘅渴望。" },
+          { keywords: ["烏鴉", "麥田", "最後一幅", "crows", "wheatfield"], reply: "我最後期嘅作品之一是《烏鴉群飛的麥田》。畫中金黃色嘅麥田波濤洶湧，天空是一片壓抑、深沉嘅藍黑色，一群黑色的烏鴉驚慌飛過。這幅畫反映了我當時內心巨大嘅孤獨、焦慮同悲傷，但同時也充滿了對大自然生命力嘅讚嘆。" },
+          { keywords: ["耳朵", "隻耳", "割耳朵", "受傷", "高更", "傷心", "ear", "hurt", "gauguin", "sad"], reply: "唉……嗰段係我人生非常悲傷、痛苦嘅時期。我和畫家朋友高更一起在黃色小屋居住，但我們性格不合，經常激烈鬧交。在一次精神病發作、神智不清之下，我整傷咗自己嘅左耳……小朋友，如果你心情唔好或覺得壓力大，一定要搵老師或父母傾訴，好好照顧自己嘅心靈健康呀！" },
+          { keywords: ["賣畫", "有錢", "可憐", "窮", "窮到燶", "money", "poor", "sell"], reply: "哈哈，我生前非常窮困，不被當時嘅人接受，一生傳聞只成功賣出過一幅畫（叫《紅色的葡萄園》）。但我而家在天上，知道全世界嘅大人小朋友都咁鍾意我嘅畫，為我的作品感動落淚，我就覺得一點遺憾都冇，我嘅努力係值得嘅！" },
+          { keywords: ["浮世繪", "日本", "日本畫", "ukiyo-e", "japan"], reply: "我超級、超級崇拜日本嘅「浮世繪」木刻版畫！我覺得日本藝術家好神奇，線條明快，大膽使用鮮艷平面色彩，而且看事物的角度很獨特。我收藏了幾百張浮世繪，還親手臨摹過歌川廣重嘅作品，這對我後來大膽改用明亮色調有極大嘅啟發！" },
+          { keywords: ["精神病院", "醫院", "聖雷米", "奧維爾", "asylum", "hospital"], reply: "我晚年因為精神疾病，自願住進了法國聖雷米（Saint-Rémy）嘅療養院。雖然被關在裡面，但我透過鐵窗看見外面嘅風景和花園，在那裡我創作了《星夜》同《鳶尾花》。對我來說，畫畫就是我對抗病魔、自我療癒嘅唯一藥方。" },
+          { keywords: ["以前", "做過咩", "傳教士", "挖礦", "礦工", "書店", "past", "preacher"], reply: "在成為畫家之前，我嘗試過好多工作㗎！我做過藝術經紀人、書店職員、教員，甚至去過比利時貧困嘅礦區當過「實習傳教士」，跟那些可憐嘅煤礦工人一齊同吃同住。雖然最後沒當成牧師，但這些底層生活經驗讓我對受苦嘅人充滿了同情，我早期嘅畫作（如《吃馬鈴薯的人》）都是畫他們的刻苦生活。" },
+          { keywords: ["樹", "絲柏樹", "橄欖樹", "大自然", "cypresses", "trees"], reply: "在法國南部，除了向日葵，我最鍾意畫橄欖樹同「絲柏樹（Cypresses）」。絲柏樹高高直立，形狀好似綠色嘅火燄一樣直衝雲霄！我覺得它就像我內心對上天、對生命永無止境嘅熱情火焰一樣，每天都在熊熊燃燒。" }
+        ],
+        defaultReply: "想了解我文森特·梵谷更多，請留意老師喺課堂上介紹我嘅生平故事，或者去睇睇我畫嘅《向日葵》同《星夜》，試下用熱情嘅筆觸畫畫喔！"
+      },
+      picasso: {
+        responses: [
+          { keywords: ["你好", "哈囉", "嗨", "早晨", "hello", "hi", "hey"], reply: "嗨！今日想從正面、側面定係上面嚟睇呢個世界？藝術係唔受任何限制㗎，一齊打破常規啦！" },
+          { keywords: ["名字", "叫咩名", "長", "全名", "水蛇春", "name", "long"], reply: "哈哈！我嘅全名真係長到好似水蛇春咁，足足有23個字：巴勃羅·迭戈·何塞·弗朗西斯科·德·保拉·胡安·內波穆切諾·瑪麗亞·德·洛斯·雷梅迪奧斯·西普里亞諾·德·拉·聖蒂西馬·特林尼達·魯伊斯·伊·畢加索！呢個係西班牙傳統，為了解紀念親戚同聖人，不過你哋叫我「畢加索」就得啦，哈哈！" },
+          { keywords: ["邊度", "哪裡人", "出生", "西班牙", "神童", "天才", "spain", "spanish", "prodigy", "born"], reply: "我出生喺西班牙南方馬拉加。我爸爸都係美術老師，我從小就展現超高畫畫天賦，係個畫畫神童。我成日好自豪咁講：『我14歲就能畫得好似古典大師拉斐爾咁完美，但我卻花咗一輩子嘅時間，去學習點樣好似一個小孩子咁純真、大膽咁畫畫。』" },
+          { keywords: ["時期", "藍色時期", "唔開心", "傷心", "自殺", "孤獨", "blue", "sad", "period"], reply: "我後生剛去巴黎發展時非常窮困，加上我最要好嘅老友卡薩吉馬斯突然自殺過身，我極度傷心同絕望。所以在1901到1904年間，我畫畫幾乎全部只用冷冰冰嘅藍色、藍綠色，題材都是盲人、乞丐、孤獨嘅人，這段歷史被稱為我嘅「藍色時期」。" },
+          { keywords: ["玫瑰時期", "粉紅色", "馬戲團", "談戀愛", "拍拖", "玫瑰", "pink", "rose"], reply: "哈哈，到了1904年後，我談戀愛啦，心情變好，而且在巴黎迷上咗好玩嘅馬戲團，成日去看小丑同雜技表演！所以我的畫風突然變得好溫暖，大量使用粉紅色、橙色、玫瑰色，畫了很多快樂嘅馬戲團藝人，這就是充滿愛嘅「玫瑰時期」！" },
+          { keywords: ["立體", "立體派", "幾何", "變形", "正面", "側面", "怪", "三維", "cubism", "shape", "side", "3d"], reply: "我和朋友布拉克共同開創了「立體主義（Cubism）」。我覺得相機發明後，影相就能拍出最真實嘅外表，藝術家就要做相機做唔到嘅事！我把三維嘅物體拆碎成三角形、立方體等幾何形狀，然後重新組合，把一個人的正面、側面同時畫喺同一個二維平面上！所以你看起來會覺得歪歪斜斜、好怪，但這其實是更全面嘅觀察！" },
+          { keywords: ["代表作", "出名", "作品", "畫過咩", "格爾尼卡", "女人", "哭泣", "guernica", "dove", "painting"], reply: "我最震撼世界嘅大型作品係黑白巨幅油畫《格爾尼卡》（Guernica），那是為了控訴二戰時期納粹轟炸西班牙小鎮嘅殘酷暴行，裡面充滿痛苦尖叫嘅人和牛馬。另一幅很出名的是《哭泣的女人》，我用破碎扭曲嘅線條拼貼，展現出人最深沉、最撕心裂肺嘅悲傷。" },
+          { keywords: ["亞維農的少女", "非洲", "面具", "avignon"], reply: "在1907年，我創作了震驚畫壇嘅《亞維農的少女》（Les Demoiselles d'Avignon）。這幅畫標誌著立體派嘅誕生！當時我接觸到了非洲傳統木雕面具，被那種粗獷、強烈、不講求寫實嘅幾何力量深深震撼，於是把少女們的臉畫得像非洲面具一樣，打破了西方幾百年來嘅傳統美學。" },
+          { keywords: ["馬蒂斯", "朋友", "對手", "老友", "picasso", "friend", "matisse"], reply: "馬蒂斯（Matisse）係我一生最敬重嘅北斗星！我們年紀有差，經常在巴黎暗中較勁。他玩色彩，我玩形狀立體派。雖然我們風格南轅北轍，但我們成日聚會、互相交換畫作。他晚年病重時，我常常去探他。我們是現代藝術雙子星，缺一不可。" },
+          { keywords: ["狗", "寵物", "臘腸狗", "小動物", "lump", "dog", "pet"], reply: "我超級鍾意小動物！我養過好多貓、狗、甚至一隻山羊。但我最愛嘅是一隻叫 Lump 嘅臘腸狗。牠本是我攝影師朋友嘅狗，但第一次見面就黏著我，從此搬進我嘅別墅。牠陪我一齊食飯、甚至在我的畫盤上睡覺。我還幫牠畫了好多簡筆畫速寫，牠是我不可或缺嘅創作伴侶！" },
+          { keywords: ["和平鴿", "鴿子", "和平", "dove", "peace"], reply: "沒錯，「和平鴿」這個聞名世界嘅國際和平象徵符號，就是我設計畫出來嘅！我從小就跟爸爸一起養鴿子，我很熟悉鴿子優美嘅姿態。1949年巴黎舉辦世界和平大會，他們選用了我畫嘅一隻白鴿版畫作為海報，從此白鴿就代表了人類追求和平嘅願望。" },
+          { keywords: ["陶瓷", "泥沙", "立體作品", "雕塑", "pottery", "ceramics"], reply: "我後半生搬到法國南方居住，迷上了古老嘅陶瓷工藝。我一口氣製作了成千上萬件陶盤、陶罐和雕塑！我喜歡在傳統嘅圓盤上畫上牛頭、神話人物，或者把陶罐直接捏成一隻貓頭鷹或女人的形狀，非常好玩、充滿童心！" }
+        ],
+        defaultReply: "想了解我巴勃羅·畢加索更多，請喺視藝課大膽嘗試打破框框，畫一張同時看到正面同側面、好玩嘅立體派肖像畫挑戰下自己啦！"
+      },
+      davinci: {
+        responses: [
+          { keywords: ["你好", "哈囉", "嗨", "早晨", "hello", "hi", "hey"], reply: "你好，年輕嘅探索者。今日你有冇對身邊看似平凡嘅事物，保持無窮嘅好奇心呀？" },
+          { keywords: ["文藝復興", "斜槓", "科學", "以前", "歷史", "renaissance", "science"], reply: "我生活在15-16世紀嘅意大利，那是個被稱為「文藝復興」嘅偉大時代。我認為科學研究同藝術創作是完全分不開嘅。要畫好一件東西，你必須徹頭徹尾搞清楚它的內部結構運作原理，這就是我的哲學。" },
+          { keywords: ["發明", "直升機", "坦克", "降落傘", "潛水艇", "機械", "invent", "inventions"], reply: "哈哈，我腦袋裡經常有很多瘋狂想法！我熱衷觀察鳥類飛翔，從中設計了人類歷史上最早嘅飛行器、直升機草圖、降落傘，甚至還為國王設計過發動裝甲車（坦克車原型）、潛水艇和機械獅子！雖然當時技術造不出來，但我把草圖都仔細畫在筆記本裡。" },
+          { keywords: ["鏡像字", "寫字", "秘密", "左手", "反轉", "左撇子", "密碼", "mirror", "writing", "secret"], reply: "哈哈，這是我個人最大嘅防盜小秘密！我天生係個左撇子，而且我寫個人筆記本時，鍾意用「鏡像字」——也就是從右往左反過來寫，字體都是顛倒嘅。別人直接看是一頭霧水，一定要拿塊鏡子照著才能讀懂。這樣做不單止方便我左手書寫不弄髒墨水，還能保護我先進嘅科學發明草圖不被小偷偷走！" },
+          { keywords: ["老師", "韋羅基奧", "天使", "細個", "童年", "師傅", "teacher", "angel", "childhood"], reply: "當我還是個十幾歲嘅小學徒時，我的美術老師韋羅基奧（Verrocchio）讓我幫忙在他的大畫作《基督受洗》左下角，畫一個捧著衣服嘅小天使。結果，我用新式油彩畫出來嘅小天使，無論眼神光影還是立體感，都完美到超越了整幅畫！聽說我老師看完驚呆了，覺得自己被學生超越，從此大受打擊、決定放低畫筆不畫畫，專心做雕刻工作了，哈哈！" },
+          { keywords: ["蒙娜麗莎", "微笑", "眉毛", "神秘", "mona lisa", "smile"], reply: "《蒙娜麗莎》（Mona Lisa）係我最心愛、走遍天下都帶在身邊嘅油畫。她那神祕莫測、似笑非笑嘅表情，吸引了無數人。其實如果你仔細看，她好像沒有明顯嘅眉毛（當時貴族流行拔眉毛，且歷經數百年顏料淡化了）。我花了很多年，用手指一層層塗抹透明油彩才完成這幅畫，她代表了我對女性完美、溫柔神態嘅極致追求。" },
+          { keywords: ["暈塗法", "煙霧", "技巧", "畫法", "sfumato"], reply: "為了讓《蒙娜麗莎》嘅面部輪廓和嘴角看起來自然逼真，我發明了「暈塗法（Sfumato）」。在意大利文裡，這個字的意思是「像煙霧一樣消失」。我不使用僵硬死板嘅黑色輪廓線去框住物體，而是用無數層極薄、半透明嘅油彩慢慢疊加過渡，讓光影邊緣像煙霧般柔和融入陰影中，看起來就和真人皮膚一樣有深度！" },
+          { keywords: ["最後的晚餐", "晚餐", "壁畫", "背叛", "耶穌", "last supper", "painting"], reply: "這是我畫在米蘭一座修道院食堂牆壁上嘅巨大壁畫《最後的晚餐》。我捕捉了耶穌宣布「你們當中有一個人背叛了我」那一剎那，十二位門徒驚慌、憤怒、猜忌嘅各種生動表情與手勢。我還用了嚴格嘅幾何透視法，讓整幅畫看起來就像食堂主建築向外延伸出去一個真實大廳一樣，空間感極強！" },
+          { keywords: ["解剖", "屍體", "肌肉", "骨頭", "人體", "維特魯威人", "anatomy", "body"], reply: "為了追求畫人體、肌肉和骨骼時達到百分百精準，我曾經半夜在醫院和地窖，親手解剖了超過30具人類和動物嘅屍體！我仔細測量並畫下心臟、大腦、肌肉在不同動作下嘅變化，並畫下了完美的黃金比例圖《維特魯威人》。不了解科學結構，是絕對畫不出真正有生命力嘅人體㗎！" },
+          { keywords: ["雀仔", "放生", "買雀", "小動物", "鳥", "birds", "animal"], reply: "我非常熱愛動物，而且我一輩子都茹素不吃肉。當時佛羅倫斯嘅街頭市集經常有小販把野生小雀仔關在小籠子裡販賣。我每次經過，都會掏出身上所有金錢把那些鳥籠全部買下來，然後在街上當眾打開籠門，親眼看著成百上千隻小鳥重獲自由、飛回藍天。那一刻看著牠們拍打翅膀嘅結構，我也感到無比快樂和獲得飛翔嘅靈感。" },
+          { keywords: ["米開朗基羅", "米高安哲羅", "死對頭", "敵人", "嘈交", "rival", "michelangelo"], reply: "唉，米開朗基羅（Michelangelo）是我文藝復興時期最大嘅死對頭！他年紀比我小20多歲，是個雕刻天才（雕刻了《大衛像》）。我們性格完全相反，我注重優雅舉止、科學理論、衣服乾淨；他脾氣暴躁、不修邊幅、成身泥塵。我們曾在佛羅倫斯街頭當眾吵架互相諷刺，政府還曾故意安排我們在同一大廳畫對手壁畫來打對台。雖然我們互看不順眼，但也因為有對方的強大存在，促使我們創作出更偉大嘅藝術。" },
+          { keywords: ["畫唔完", "慢", "完美主義", "未完成", "拖延症", "slow", "unfinished"], reply: "哈哈！被你看穿了！歷史學家都投訴我「嚴重拖延症」，一輩子真正完成嘅油畫不超過20幅，好多作品都爛尾未完成（例如《三博士來朝》）。那是因為我是個極端嘅完美主義者，在畫畫途中我總是被新奇嘅科學、天文、植物學研究吸引分心。對我來說，探索世界秘密嘅「思考過程」，遠比把畫作完整畫完交貨更令我興奮！" }
+        ],
+        defaultReply: "想了解我李奧納多·達文西更多，請在日常生活裡保持你嘅好奇心，多觀察大自然嘅透視同光影，並多動手畫科學速寫筆記啦！"
+      },
+      monet: {
+        responses: [
+          { keywords: ["你好", "哈囉", "嗨", "早晨", "hello", "hi", "hey"], reply: "你好。今日外面嘅陽光多麼明媚，空氣中到處都跳躍著豐富嘅色彩，真係一個超級適合拿著畫架出去戶外寫生（Plein air）嘅好日子啊！" },
+          { keywords: ["印象派", "名字", "改錯名", "日出", "嘲笑", "模糊", "朦朧", "impressionism", "sunrise", "blur"], reply: "哈哈，講起「印象派」這個名字由來，真是一段有趣嘅歷史！1874年，我和一班志同道合嘅畫家朋友舉辦獨立畫展，我展出了一幅描繪家鄉港口清晨霧氣嘅畫，名叫《印象·日出》。當時那些思想古板嘅報紙評論家看慣了細緻嘅古典畫，看見我用粗糙筆觸畫出朦朧嘅光影，大肆嘲笑我：『這算什麼畫？根本只是一股「印象」亂塗，連牆紙都比它完整！』我們聽完很不服氣，索性將我們這個新前衛畫派命名為「印象派」，結果現在這個名字紅遍全人類世界，當年嘲笑我們的評論家早就被忘記了！" },
+          { keywords: ["光", "影子", "陽光", "時間", "天氣", "太陽", "色彩", "變色", "light", "shadow", "sun", "weather"], reply: "因為我發現，世界上任何物體其實本身「沒有固定不變嘅顏色」，我們肉眼看到的一切色彩，全都是「光」恩賜給我們的！早上嘅陽光、中午嘅烈日、傍晚嘅夕陽、甚至是陰天和雨天，照在同一個物體上，顏色都會發生翻天覆地嘅奇妙變化。我的後半生，就是一個瘋狂捕捉那一刻轉瞬即逝、轉變中嘅「光影魔法師」。" },
+          { keywords: ["乾草堆", "大教堂", "楊樹", "重覆畫", "連作", "haystacks", "cathedral"], reply: "為了證明光和天氣會改變物體的顏色，我開創了「連作（Series）」畫法！我曾對著農田裡的同一個《乾草堆》畫了三十幾次，也曾租下魯昂大教堂對面的房間，從早到晚在不同時間點瘋狂對著《魯昂大教堂》正面連續畫了三十多張畫！早上教堂是神秘嘅藍紫色，中午變成耀眼嘅金黃色，黃昏變成溫暖嘅紅橙色。雖然主體一樣，但每幅畫嘅光影靈魂都截然不同！" },
+          { keywords: ["花園", "吉維尼", "日本橋", "池塘", "水池", "拱橋", "garden", "giverny", "bridge", "pond"], reply: "當我中年後畫畫賺到錢，我在法國郊區一個叫吉維尼（Giverny）嘅美麗小鎮買了一棟大房子，並投入無數心血親手建造了一個夢幻藝術花園——「莫內花園」。我請工人挖了一個大池塘、引入溪水、種滿了各種顏色嘅睡蓮、岸邊垂下柳樹，還搭建了一座綠色嘅「日本式木拱橋」。我後半生幾乎足不出戶，天天待在這個花園裡寫生，這裡就是我心目中嘅人間天堂！" },
+          { keywords: ["代表作", "出名", "作品", "畫過咩", "睡蓮", "蓮花", "water lilies", "painting"], reply: "我一生最後三十年，瘋狂地畫了高達250多幅以《睡蓮》（Water Lilies）為主題嘅巨幅系列油畫！在這些畫裡，我甚至不畫天空和岸邊，直接把整個畫面塞滿清澈嘅池水、漂浮嘅睡蓮和水面倒影。你可以看到池水像鏡子一樣，完美反射出天空雲朵飄動嘅藍白色、柳樹垂下嘅綠色，以及轉瞬即逝嘅金色陽光。如果你站在巴黎橘園美術館圓形展廳嘅巨幅睡蓮畫前，你會感覺自己整個人都溫柔地融化在水光瀲灩之中。" },
+          { keywords: ["眼睛", "白內障", "看不清", "盲", "睇唔到", "模糊", "紅色", "eye", "cataract", "blind"], reply: "唉，這是我人生晚年最痛苦、最沉重嘅打擊……在1912年左右，我雙眼患上了嚴重嘅「雙眼白內障」，視力變得非常模糊。我看出去的世界，所有優雅嘅藍色、綠色都消失了，全變成了一片渾濁、令人焦慮嘅紅紅色、黃黃色調。但我太熱愛畫畫了，我拒絕放下畫筆！我請助手幫我整理好顏料管嘅位置，憑藉著我腦海中對光線幾十年嘅深刻記憶和驚人毅力，繼續在畫布上大膽揮灑畫出巨幅《睡蓮》，直到生命的最後一刻。" },
+          { keywords: ["船", "工作室船", "水上", "塞納河", "boat", "studio"], reply: "哈哈，為了能夠近距離觀察水面波光粼粼嘅倒影，我特製了一艘小型木船，把它改裝成一間「水上工作室船（Studio Boat）」！我把畫架、顏料和遮陽傘全部搬到船上，天天自己划著船沿著塞納河漂流，在水面上直接寫生。岸邊嘅居民成日看見一個大鬍子老頭坐在船上瘋狂揮舞畫筆，那就是我最快樂嘅時光！" },
+          { keywords: ["老婆", "卡米爾", "女人", "撐傘的女人", "撐傘", "wife", "camille"], reply: "我的第一任妻子卡米爾（Camille）是我一生中最心愛嘅模特兒與靈感女神。在我年輕最窮困潦倒、連買麵包都沒錢、作品被無情拒絕嘅艱難日子裡，她一直不離不棄守護我。我幫她畫過好多美麗畫作，最著名嘅就是《撐傘的女人》，畫中她牽著我們的小兒子站在草坡上，微風吹起她的白裙和面紗，背景是陽光燦爛、白雲湧動嘅藍天。可惜她三十幾歲就因病提早過身了，這幅畫成為了我對她最永恆、最美麗嘅懷念。" },
+          { keywords: ["漫畫", "搞笑畫", "細個", "童年", "賺錢", "caricature", "cartoon"], reply: "哈哈，這是一個小祕密！當我還是個十幾歲、在勒阿弗爾讀中學嘅普通學生時，我並不喜歡畫傳統風景。相反，我是個學校裡出名嘅「搞笑諷刺漫畫家（Caricaturist）」！我喜歡用炭筆把鎮上嘅老師、名人和官員，畫成頭大身體小、表情誇張滑稽嘅諷刺漫畫，並擺在當地的文具店櫥窗展示。當時每張可以賣到10-20法郎，幫我賺了不少零用錢呢！這也培養了我快速抓住物體特徵嘅敏銳觀察力。" },
+          { keywords: ["戶外", "寫生", "室外", "plein air", "outdoor"], reply: "我堅信現代畫家應該走出陰暗嘅畫室！我的名言是：「我的工作室就是大自然本身！」多虧了當時發明了「金屬管裝擠壓顏料」和火車火車網絡，我們才可以背著輕便畫架隨時出發。只有置身於真正嘅戶外，你才能呼吸到空氣、感受到風、親眼看見陽光照在草地上那一秒鐘最真實、最震撼嘅原色色彩！" },
+          { keywords: ["雷諾瓦", "馬奈", "朋友", "畫家友", "friends", "renoir"], reply: "我和雷諾瓦（Renoir）、西斯萊等畫家是一起在畫室學習、同甘共苦建立革命情感嘅一世老友！年輕時我們都非常窮，有時甚至要共用一袋麵包。我們曾並排坐在塞納河畔嘅「青蛙潭」公共浴場，對著同一個水面光影各畫各嘅風景，開創了印象派筆觸。還有年長嘅馬奈（Manet）大哥也經常在經濟上伸手接濟我。沒有這班互相扶持、共同奮鬥嘅好朋友，現代藝術史上就不會有光輝璀璨嘅印象派了。" }
+        ],
+        defaultReply: "想了解我克勞德·莫內更多，請嘗試多走到戶外，仔細觀察早上、中午、黃昏時陽光照在樹葉或水面嘅光影變化，你也可以成為厲害嘅現代小畫家啦！"
+      }
+    };
+
+    const sessionId = window.crypto && crypto.randomUUID ? crypto.randomUUID() : String(Date.now());
+    const conversations = {};
+    let currentKey = null;
+    let isBusy = false;
+
+    const artistListEl = document.getElementById("artistList");
+    const chatHeaderEl = document.getElementById("chatHeader");
+    const messagesEl = document.getElementById("messages");
+    const formEl = document.getElementById("composer");
+    const inputEl = document.getElementById("messageInput");
+    const sendButtonEl = document.getElementById("sendButton");
+
+    function getArtist(key) {
+      return artists.find((artist) => artist.key === key);
+    }
+
+    function escapeHtml(text) {
+      return text
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function avatarSvg(key) {
+      const data = {
+        klee: {
+          bg: "#fee28a", skin: "#f4c48b",
+          back: '<rect x="13" y="14" width="74" height="52" rx="18" fill="#2f3437"/><circle cx="26" cy="24" r="10" fill="#ff6b6b"/><circle cx="75" cy="25" r="9" fill="#4dabf7"/>',
+          front: '<polygon points="50,34 58,53 42,53" fill="#ffcc00" opacity="0.9"/><path d="M28 72 L72 72 L65 91 L35 91 Z" fill="#70c1b3"/><path d="M34 78 H66" stroke="#fff" stroke-width="4"/><circle cx="32" cy="58" r="4" fill="#2f3437"/><circle cx="68" cy="58" r="4" fill="#2f3437"/>'
+        },
+        matisse: {
+          bg: "#b8f7d4", skin: "#f1c28f",
+          back: '<path d="M20 24 Q50 0 80 24 Q68 12 50 18 Q32 12 20 24Z" fill="#3d3436"/><path d="M12 75 C30 63 35 92 52 78 C67 65 75 86 90 70" fill="none" stroke="#ff5c8a" stroke-width="8" stroke-linecap="round"/>',
+          front: '<circle cx="39" cy="50" r="9" fill="none" stroke="#263238" stroke-width="3"/><circle cx="61" cy="50" r="9" fill="none" stroke="#263238" stroke-width="3"/><path d="M48 50 H52" stroke="#263238" stroke-width="3"/><path d="M33 78 L67 78 L76 94 L24 94 Z" fill="#5c7cfa"/><path d="M26 31 C37 18 63 18 74 31" fill="none" stroke="#263238" stroke-width="5" stroke-linecap="round"/>'
+        },
+        vangogh: {
+          bg: "#91c9ff", skin: "#f2b782",
+          back: '<circle cx="22" cy="20" r="4" fill="#ffe066"/><circle cx="78" cy="20" r="5" fill="#ffe066"/><path d="M18 35 C25 12 75 12 82 35 C68 24 32 24 18 35Z" fill="#c96a2c"/>',
+          front: '<path d="M30 65 C32 91 68 91 70 65 C61 77 39 77 30 65Z" fill="#c96a2c"/><path d="M30 80 L70 80 L78 96 L22 96 Z" fill="#2f6fdd"/><path d="M34 83 H66" stroke="#ffd43b" stroke-width="4"/><path d="M36 32 C42 22 58 22 64 32" fill="none" stroke="#a85220" stroke-width="6" stroke-linecap="round"/>'
+        },
+        picasso: {
+          bg: "#ffd6a5", skin: "#f0c08b",
+          back: '<path d="M21 31 C27 11 72 10 79 32 C66 23 36 25 21 31Z" fill="#242424"/><rect x="23" y="76" width="54" height="22" rx="8" fill="#ffffff"/><path d="M23 82 H77 M23 91 H77" stroke="#1c7ed6" stroke-width="5"/>',
+          front: '<path d="M50 32 L62 62 L43 62 Z" fill="#f7d09d" opacity="0.8"/><circle cx="38" cy="49" r="3.5" fill="#263238"/><rect x="58" y="45" width="9" height="5" rx="2" fill="#263238"/><path d="M37 66 C45 72 57 70 64 63" fill="none" stroke="#263238" stroke-width="3" stroke-linecap="round"/><path d="M50 29 V70" stroke="#e67700" stroke-width="2" opacity="0.55"/>'
+        },
+        davinci: {
+          bg: "#d8e2dc", skin: "#f1c99b",
+          back: '<path d="M22 34 C24 12 76 12 78 34 C65 24 35 24 22 34Z" fill="#8d6e63"/><path d="M28 60 C25 88 75 88 72 60 C66 96 34 96 28 60Z" fill="#e9ecef"/>',
+          front: '<path d="M24 28 C35 14 65 14 76 28" fill="none" stroke="#6d4c41" stroke-width="8" stroke-linecap="round"/><path d="M30 78 L70 78 L82 96 L18 96 Z" fill="#795548"/><path d="M36 61 C43 66 57 66 64 61" fill="none" stroke="#263238" stroke-width="3" stroke-linecap="round"/><path d="M42 70 C48 75 52 75 58 70" fill="none" stroke="#adb5bd" stroke-width="5" stroke-linecap="round"/>'
+        },
+        monet: {
+          bg: "#b2f2bb", skin: "#f0c08b",
+          back: '<path d="M18 35 C22 17 78 17 82 35 Z" fill="#2f9e44"/><rect x="28" y="18" width="44" height="14" rx="7" fill="#74b816"/><path d="M25 62 C25 91 75 91 75 62 C66 82 34 82 25 62Z" fill="#f1f3f5"/>',
+          front: '<path d="M29 78 L71 78 L80 96 L20 96 Z" fill="#51cf66"/><circle cx="76" cy="76" r="7" fill="#ffdeeb"/><circle cx="76" cy="76" r="3" fill="#ffd43b"/><path d="M35 60 C43 68 57 68 65 60" fill="none" stroke="#263238" stroke-width="3" stroke-linecap="round"/>'
+        }
+      };
+
+      const s = data[key] || data.klee;
+
+      return `
+        <svg viewBox="0 0 100 100" width="100%" height="100%" role="img" aria-label="Q版藝術家頭像">
+          <rect width="100" height="100" rx="24" fill="${s.bg}"/>
+          ${s.back}
+          <circle cx="50" cy="49" r="27" fill="${s.skin}"/>
+          <circle cx="40" cy="48" r="3.3" fill="#263238"/>
+          <circle cx="60" cy="48" r="3.3" fill="#263238"/>
+          <path d="M45 58 Q50 62 55 58" fill="none" stroke="#263238" stroke-width="3" stroke-linecap="round"/>
+          ${s.front}
+        </svg>
+      `;
+    }
+
+    function renderArtistList() {
+      artistListEl.innerHTML = artists
+        .map((artist) => {
+          const activeClass = artist.key === currentKey ? "active" : "";
+          return `
+            <button class="artist-card ${activeClass}" data-key="${artist.key}">
+              <div class="avatar">${avatarSvg(artist.key)}</div>
+              <div>
+                <strong>${artist.grade}：${artist.name}</strong>
+                <span>${artist.en}</span>
+                <span>${artist.topic}</span>
+              </div>
+            </button>
+          `;
+        })
+        .join("");
+
+      document.querySelectorAll(".artist-card").forEach((button) => {
+        button.addEventListener("click", () => {
+          selectArtist(button.dataset.key);
+        });
+      });
+    }
+
+    function renderHeader() {
+      if (!currentKey) {
+        chatHeaderEl.innerHTML = `
+          <div class="mini-avatar">${avatarSvg("klee")}</div>
+          <div>
+            <h2>請選擇一位藝術家</h2>
+            <p>選好後，就可以開始像聊天一樣提問。</p>
+          </div>
+        `;
+        return;
+      }
+
+      const artist = getArtist(currentKey);
+      chatHeaderEl.innerHTML = `
+        <div class="mini-avatar">${avatarSvg(artist.key)}</div>
+        <div>
+          <h2>${artist.name}</h2>
+          <p>${artist.grade}藝術家｜${artist.topic}</p>
+        </div>
+      `;
+    }
+
+    function renderMessages() {
+      if (!currentKey) {
+        messagesEl.innerHTML = `
+          <div class="empty-state">
+            <h3>歡迎來到藝術家聊天室</h3>
+            <p>請在左邊選擇一位藝術家。你可以問他的生平、作品、創作方法或有趣故事。</p>
+          </div>
+        `;
+        return;
+      }
+
+      const list = conversations[currentKey] || [];
+      messagesEl.innerHTML = list
+        .map((msg) => {
+          if (msg.role === "user") {
+            return `
+              <div class="msg user">
+                <div class="bubble user">${escapeHtml(msg.text)}</div>
+              </div>
+            `;
+          }
+
+          return `
+            <div class="msg bot">
+              <div class="mini-avatar">${avatarSvg(currentKey)}</div>
+              <div class="bubble bot">${escapeHtml(msg.text)}</div>
+            </div>
+          `;
+        })
+        .join("");
+
+      if (isBusy) {
+        messagesEl.innerHTML += `
+          <div class="msg bot">
+            <div class="mini-avatar">${avatarSvg(currentKey)}</div>
+            <div class="bubble bot">
+              <span class="typing"><i></i><i></i><i></i></span>
+            </div>
+          </div>
+        `;
+      }
+
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+
+    function updateComposer() {
+      const hasArtist = Boolean(currentKey);
+      inputEl.disabled = !hasArtist || isBusy;
+      sendButtonEl.disabled = !hasArtist || isBusy;
+
+      if (!hasArtist) {
+        inputEl.placeholder = "請先選擇一位藝術家";
+      } else if (isBusy) {
+        inputEl.placeholder = "藝術家正在回覆中……";
+      } else {
+        const artist = getArtist(currentKey);
+        inputEl.placeholder = `向${artist.name}提問……`;
+      }
+    }
+
+    function selectArtist(key) {
+      currentKey = key;
+      const artist = getArtist(key);
+
+      if (!conversations[key]) {
+        conversations[key] = [
+          {
+            role: "assistant",
+            text: `你好！我是${artist.name}的 Q 版學習角色。\n你可以問我關於我的生平、作品、創作想法或小故事。`
+          }
+        ];
+      }
+
+      renderArtistList();
+      renderHeader();
+      renderMessages();
+      updateComposer();
+      inputEl.focus();
+    }
+
+    // 模擬 AI 思考並透過關鍵字匹配產生回應
+    function generateResponse(artistKey, userInput) {
+      return new Promise((resolve) => {
+        setTimeout(() => {
+          const lowerInput = userInput.toLowerCase();
+          
+          // 1. 檢查不當詞彙
+          const isBad = badWords.some(word => lowerInput.includes(word));
+          if (isBad) {
+            resolve("請注意用詞禮貌喔！如果想了解我的藝術，歡迎用正式的問題發問。");
+            return;
+          }
+
+          // 2. 智能多語言關鍵字匹配
+          const artistData = knowledgeBase[artistKey];
+          let finalReply = artistData.defaultReply;
+
+          for (let item of artistData.responses) {
+            if (item.keywords.some(kw => lowerInput.includes(kw))) {
+              finalReply = item.reply;
+              break;
+            }
+          }
+          resolve(finalReply);
+        }, 800); // 模擬 0.8 秒網絡延遲與打字時間
+      });
+    }
+
+    formEl.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      if (!currentKey || isBusy) return;
+
+      const text = inputEl.value.trim();
+      if (!text) return;
+
+      // 加入使用者訊息
+      conversations[currentKey].push({ role: "user", text });
+      
+      inputEl.value = "";
+      isBusy = true;
+      renderMessages();
+      updateComposer();
+
+      // 本地智能匹配回應 (取代原本的 API fetch)
+      const replyText = await generateResponse(currentKey, text);
+
+      conversations[currentKey].push({
+        role: "assistant",
+        text: replyText
+      });
+
+      isBusy = false;
+      renderMessages();
+      updateComposer();
+      inputEl.focus();
+    });
+
+    // 初始化
+    renderArtistList();
+    renderHeader();
+    renderMessages();
+    updateComposer();
+  </script>
+</body>
+</html>
