@@ -183,6 +183,40 @@
             font-weight: 800;
         }
 
+        /* 培訓行事曆 */
+
+        .training-calendar {
+            margin: 18px 0 0;
+            padding: 12px 15px;
+
+            background-color: #ecfdf5;
+            border-left: 5px solid var(--success);
+            border-radius: 6px;
+
+            font-weight: 700;
+            line-height: 1.6;
+        }
+
+        .training-calendar a {
+            color: var(--primary);
+
+            font-weight: 800;
+            text-decoration: underline;
+            text-underline-offset: 3px;
+
+            transition: color 0.2s;
+        }
+
+        .training-calendar a:hover {
+            color: var(--primary-hover);
+        }
+
+        .training-calendar a:focus-visible {
+            border-radius: 2px;
+            outline: 3px solid rgba(37, 99, 235, 0.3);
+            outline-offset: 3px;
+        }
+
         /* 計算器輸入區域 */
 
         .calculator-section {
@@ -566,6 +600,19 @@
                     </tbody>
                 </table>
             </div>
+
+            <!-- 培訓行事曆連結 -->
+            <p class="training-calendar">
+                培訓行事曆：
+                <a
+                    href="https://tcs.edb.gov.hk/tcs/portal/publiccalendar/searchPublicCal/load.htm?pdType=0&amp;leveltype=3&amp;homePageSelection=2&amp;fromMenu=Y"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="在新分頁開啟培訓行事曆"
+                >
+                    按我
+                </a>
+            </p>
         </section>
 
         <!-- 周期計算器 -->
@@ -773,9 +820,6 @@
 
             const currentSchoolYearStart =
                 currentSchoolYear.startYear;
-
-            const currentSchoolYearEnd =
-                currentSchoolYear.endYear;
 
             const currentSchoolYearLabel =
                 currentSchoolYear.label;
