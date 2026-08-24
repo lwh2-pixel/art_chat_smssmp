@@ -2,160 +2,1107 @@
 <html lang="zh-Hant">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
     <title>教師進修周期計算器</title>
+
     <style>
         :root {
             --primary: #2563eb;
             --primary-hover: #1d4ed8;
-            --bg: #f8fafc;
-            --card-bg: #ffffff;
+
+            --success: #059669;
+            --success-hover: #047857;
+
+            --cycle-color: #dc2626;
+            --year-color: #7c3aed;
+
+            --background: #f8fafc;
+            --card-background: #ffffff;
+
             --text: #1e293b;
+            --muted-text: #475569;
             --border: #e2e8f0;
+
+            --table-header: #eff6ff;
+
+            --highlight-background: #fff7ed;
+            --highlight-border: #fb923c;
         }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
         body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            background-color: var(--bg);
-            color: var(--text);
+            min-height: 100vh;
             margin: 0;
             padding: 20px;
+
             display: flex;
             justify-content: center;
+            align-items: flex-start;
+
+            background-color: var(--background);
+            color: var(--text);
+
+            font-family:
+                -apple-system,
+                BlinkMacSystemFont,
+                "Segoe UI",
+                Roboto,
+                "Noto Sans TC",
+                "PingFang TC",
+                "Microsoft JhengHei",
+                sans-serif;
         }
+
         .container {
-            background: var(--card-bg);
-            padding: 30px;
-            border-radius: 12px;
-            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
-            max-width: 500px;
             width: 100%;
+            max-width: 850px;
+            padding: 30px;
+
+            background-color: var(--card-background);
+            border-radius: 12px;
+
+            box-shadow:
+                0 4px 12px rgba(0, 0, 0, 0.08);
         }
+
         h1 {
-            font-size: 1.5rem;
             margin-top: 0;
-            text-align: center;
+            margin-bottom: 24px;
+
             color: var(--primary);
+            font-size: 1.7rem;
+            text-align: center;
         }
+
+        h2 {
+            margin-top: 0;
+            margin-bottom: 12px;
+
+            color: var(--primary);
+            font-size: 1.25rem;
+        }
+
+        /* 教師進修要求 */
+
+        .requirements-section {
+            margin-bottom: 30px;
+            padding: 20px;
+
+            background-color: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+        }
+
+        .requirements-intro {
+            margin: 0 0 15px;
+            padding: 12px 15px;
+
+            background-color: #dbeafe;
+            border-left: 5px solid var(--primary);
+            border-radius: 6px;
+
+            font-weight: 700;
+            line-height: 1.6;
+        }
+
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .requirements-table {
+            width: 100%;
+
+            border-collapse: collapse;
+            background-color: #ffffff;
+
+            font-size: 0.95rem;
+            line-height: 1.65;
+        }
+
+        .requirements-table th,
+        .requirements-table td {
+            padding: 13px;
+
+            border: 1px solid var(--border);
+
+            text-align: left;
+            vertical-align: top;
+        }
+
+        .requirements-table th {
+            background-color: var(--table-header);
+            color: #1e40af;
+
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .requirements-table td:first-child {
+            width: 22%;
+            min-width: 145px;
+
+            font-weight: 700;
+        }
+
+        .requirements-table td:nth-child(2) {
+            width: 18%;
+            min-width: 125px;
+
+            color: #b45309;
+            font-weight: 700;
+        }
+
+        .requirements-table ul {
+            margin: 0;
+            padding-left: 20px;
+        }
+
+        .requirements-table li {
+            margin-bottom: 7px;
+        }
+
+        .requirements-table li:last-child {
+            margin-bottom: 0;
+        }
+
+        .important-hours {
+            color: #dc2626;
+            font-weight: 800;
+        }
+
+        /* 計算器輸入區域 */
+
+        .calculator-section {
+            padding-top: 5px;
+        }
+
         .input-group {
             margin-bottom: 20px;
         }
+
         label {
             display: block;
             margin-bottom: 8px;
+
             font-weight: 600;
         }
+
         input {
             width: 100%;
-            padding: 10px;
+            padding: 11px 12px;
+
+            background-color: #ffffff;
+            color: var(--text);
+
             border: 1px solid var(--border);
             border-radius: 6px;
-            box-sizing: border-box;
+            outline: none;
+
+            font: inherit;
             font-size: 1rem;
+
+            transition:
+                border-color 0.2s,
+                box-shadow 0.2s;
         }
+
+        input:focus {
+            border-color: var(--primary);
+
+            box-shadow:
+                0 0 0 3px rgba(37, 99, 235, 0.15);
+        }
+
+        .input-help {
+            margin: 8px 0 0;
+
+            color: var(--muted-text);
+            font-size: 0.88rem;
+            line-height: 1.5;
+        }
+
         button {
             width: 100%;
             padding: 12px;
-            background: var(--primary);
-            color: white;
+            margin-bottom: 10px;
+
+            background-color: var(--primary);
+            color: #ffffff;
+
             border: none;
             border-radius: 6px;
+
+            font: inherit;
             font-size: 1rem;
-            cursor: pointer;
             font-weight: 600;
-            transition: background 0.2s;
-            margin-bottom: 10px;
+
+            cursor: pointer;
+
+            transition:
+                background-color 0.2s,
+                transform 0.1s;
         }
+
         button:hover {
-            background: var(--primary-hover);
+            background-color: var(--primary-hover);
         }
+
+        button:focus-visible {
+            outline: 3px solid rgba(37, 99, 235, 0.3);
+            outline-offset: 2px;
+        }
+
+        button:active {
+            transform: translateY(1px);
+        }
+
         .btn-copy {
-            background: #059669;
-        }
-        .btn-copy:hover {
-            background: #047857;
-        }
-        #result {
-            margin-top: 20px;
-            border-top: 2px solid var(--border);
-            padding-top: 20px;
             display: none;
+            background-color: var(--success);
         }
+
+        .btn-copy:hover {
+            background-color: var(--success-hover);
+        }
+
+        /* 計算結果 */
+
+        #result {
+            display: none;
+
+            margin-top: 20px;
+            padding-top: 20px;
+
+            border-top: 2px solid var(--border);
+            scroll-margin-top: 20px;
+        }
+
+        .current-cycle-summary {
+            margin-bottom: 18px;
+            padding: 18px 15px;
+
+            background-color: var(--highlight-background);
+            border: 2px solid var(--highlight-border);
+            border-radius: 10px;
+
+            text-align: center;
+            font-size: 1.1rem;
+            font-weight: 700;
+            line-height: 1.8;
+        }
+
+        .school-year {
+            color: #0369a1;
+            font-weight: 800;
+        }
+
+        .cycle-highlight,
+        .year-highlight {
+            display: inline-block;
+            min-width: 32px;
+
+            margin: 0 2px;
+            padding: 0 8px;
+
+            border-radius: 5px;
+
+            font-size: 1.35rem;
+            font-weight: 900;
+            text-align: center;
+        }
+
+        .cycle-highlight {
+            background-color: #fee2e2;
+            color: var(--cycle-color);
+        }
+
+        .year-highlight {
+            background-color: #ede9fe;
+            color: var(--year-color);
+        }
+
+        .not-started-message {
+            color: #b45309;
+        }
+
+        .result-title {
+            margin: 0;
+            padding: 12px;
+
+            background-color: #eff6ff;
+            color: #1e40af;
+
+            border-radius: 8px 8px 0 0;
+
+            font-size: 1.05rem;
+        }
+
+        .cycle-list {
+            overflow: hidden;
+
+            border: 1px solid var(--border);
+            border-top: none;
+            border-radius: 0 0 8px 8px;
+        }
+
         .cycle-item {
-            padding: 10px;
-            border-bottom: 1px solid var(--border);
             display: flex;
             justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+
+            padding: 12px;
+
+            border-bottom: 1px solid var(--border);
         }
+
+        .cycle-item:last-child {
+            border-bottom: none;
+        }
+
+        .cycle-item:nth-child(even) {
+            background-color: #f8fafc;
+        }
+
+        .active-cycle {
+            background-color: #fef3c7 !important;
+            border-left: 5px solid #f59e0b;
+        }
+
         .cycle-name {
-            font-weight: bold;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .cycle-date {
+            color: var(--muted-text);
+            text-align: right;
+        }
+
+        .active-label {
+            display: inline-block;
+
+            margin-left: 6px;
+            padding: 2px 7px;
+
+            background-color: #dc2626;
+            color: #ffffff;
+            border-radius: 999px;
+
+            font-size: 0.75rem;
+            line-height: 1.5;
+            vertical-align: middle;
+        }
+
+        /* 手機版 */
+
+        @media (max-width: 600px) {
+            body {
+                padding: 10px;
+            }
+
+            .container {
+                padding: 20px 15px;
+            }
+
+            h1 {
+                font-size: 1.45rem;
+            }
+
+            .requirements-section {
+                padding: 15px 10px;
+            }
+
+            .requirements-table {
+                font-size: 0.88rem;
+            }
+
+            .requirements-table th,
+            .requirements-table td {
+                padding: 10px;
+            }
+
+            .current-cycle-summary {
+                font-size: 1rem;
+            }
+
+            .cycle-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 5px;
+            }
+
+            .cycle-date {
+                text-align: left;
+            }
         }
     </style>
 </head>
+
 <body>
 
-<div class="container">
-    <h1>教師進修周期計算器</h1>
-    
-    <div class="input-group">
-        <label for="startYear">請輸入入職年份 (西元)：</label>
-        <input type="number" id="startYear" placeholder="例如：2014" min="1900" max="2100">
-    </div>
-    
-    <button onclick="calculateCycles()">開始計算 15 個周期</button>
-    <button id="copyBtn" class="btn-copy" onclick="copyResult()" style="display:none;">複製結果文字</button>
-    
-    <div id="result"></div>
-</div>
+    <main class="container">
 
-<script>
-    function calculateCycles() {
-        const startYearInput = document.getElementById('startYear').value;
-        const startYear = parseInt(startYearInput);
-        
-        if (isNaN(startYear) || startYear < 1900) {
-            alert('請輸入正確的年份');
-            return;
+        <h1>教師進修周期計算器</h1>
+
+        <!-- 教師進修要求 -->
+        <section
+            class="requirements-section"
+            aria-labelledby="requirementsTitle"
+        >
+            <h2 id="requirementsTitle">
+                教師進修要求
+            </h2>
+
+            <p class="requirements-intro">
+                每個周期須進修不少於
+                <span class="important-hours">150 小時</span>
+                的課程。
+            </p>
+
+            <div class="table-wrapper">
+                <table class="requirements-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">培訓類別</th>
+                            <th scope="col">最低時數要求</th>
+                            <th scope="col">涵蓋範圍及說明</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        <tr>
+                            <td>1. 核心培訓範疇</td>
+
+                            <td>
+                                每周期至少
+                                <span class="important-hours">
+                                    30 小時
+                                </span>
+                            </td>
+
+                            <td>
+                                <ul>
+                                    <li>
+                                        教師專業角色、價值觀及操守
+                                        （必須佔最少
+                                        <strong>6 小時</strong>）。
+                                    </li>
+
+                                    <li>
+                                        本地、國家及國際教育議題
+                                        （必須佔最少
+                                        <strong>6 小時</strong>，涵蓋《憲法》、《基本法》及國家安全教育）。
+                                    </li>
+                                </ul>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>2. 數字／AI 教育培訓</td>
+
+                            <td>
+                                每周期至少
+                                <span class="important-hours">
+                                    30 小時
+                                </span>
+                            </td>
+
+                            <td>
+                                <ul>
+                                    <li>
+                                        <strong>AI 素養：</strong>
+                                        認識人工智能的基本原理、應用與操作。
+                                    </li>
+
+                                    <li>
+                                        <strong>「AI＋科目」：</strong>
+                                        學習如何在不同學科（如語文、數學、科學等）中善用 AI 輔助學與教。
+                                    </li>
+
+                                    <li>
+                                        <strong>AI 領導：</strong>
+                                        學校管理層與教師所需的數字教育規劃與推動能力。
+                                    </li>
+                                </ul>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>3. 選修培訓時數</td>
+
+                            <td>
+                                每周期其餘
+                                <span class="important-hours">
+                                    90 小時
+                                </span>
+                            </td>
+
+                            <td>
+                                <ul>
+                                    <li>
+                                        可按個人、學科或學校發展需要自由調配。
+                                    </li>
+
+                                    <li>
+                                        可透過校本觀課、備課、參與研討會、專題講座或海外考察來計算時數。
+                                    </li>
+                                </ul>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 周期計算器 -->
+        <section
+            class="calculator-section"
+            aria-labelledby="calculatorTitle"
+        >
+            <h2 id="calculatorTitle">
+                計算進修周期
+            </h2>
+
+            <div class="input-group">
+                <label for="startYear">
+                    請輸入入職年份（西元）：
+                </label>
+
+                <input
+                    type="number"
+                    id="startYear"
+                    name="startYear"
+                    placeholder="例如：2014"
+                    min="1900"
+                    max="2100"
+                    step="1"
+                    inputmode="numeric"
+                    autocomplete="off"
+                >
+
+                <p class="input-help">
+                    每個進修周期為三年，由入職年份的
+                    9 月 1 日開始計算。
+                </p>
+            </div>
+
+            <button
+                type="button"
+                id="calculateBtn"
+            >
+                開始計算 15 個周期
+            </button>
+
+            <button
+                type="button"
+                id="copyBtn"
+                class="btn-copy"
+            >
+                複製結果文字
+            </button>
+
+            <div
+                id="result"
+                role="status"
+                aria-live="polite"
+            ></div>
+        </section>
+
+    </main>
+
+    <script>
+        /*
+         * 每個進修周期的年數。
+         */
+        const YEARS_PER_CYCLE = 3;
+
+        /*
+         * 顯示的進修周期數目。
+         */
+        const TOTAL_CYCLES_TO_DISPLAY = 15;
+
+        const startYearInput =
+            document.getElementById('startYear');
+
+        const calculateBtn =
+            document.getElementById('calculateBtn');
+
+        const copyBtn =
+            document.getElementById('copyBtn');
+
+        const resultDiv =
+            document.getElementById('result');
+
+        /*
+         * 儲存供複製使用的純文字結果。
+         */
+        let copiedText = '';
+
+        /*
+         * 根據使用者裝置的目前日期計算目前學年。
+         *
+         * 每年 8 月 31 日為上一學年的最後一天，
+         * 每年 9 月 1 日為新學年的第一天。
+         *
+         * 例如：
+         * 2026 年 8 月 31 日 → 2025–2026 學年
+         * 2026 年 9 月 1 日 → 2026–2027 學年
+         */
+        function getCurrentSchoolYear() {
+            const today = new Date();
+
+            const calendarYear =
+                today.getFullYear();
+
+            /*
+             * JavaScript 月份由 0 開始：
+             *
+             * 0 = 1 月
+             * 7 = 8 月
+             * 8 = 9 月
+             * 11 = 12 月
+             */
+            const calendarMonth =
+                today.getMonth();
+
+            /*
+             * 9 月至 12 月：
+             * 學年由目前曆年開始。
+             *
+             * 1 月至 8 月：
+             * 學年由上一個曆年開始。
+             */
+            const schoolYearStart =
+                calendarMonth >= 8
+                    ? calendarYear
+                    : calendarYear - 1;
+
+            const schoolYearEnd =
+                schoolYearStart + 1;
+
+            return {
+                startYear: schoolYearStart,
+                endYear: schoolYearEnd,
+                label: `${schoolYearStart}–${schoolYearEnd}`
+            };
         }
-        
-        const resultDiv = document.getElementById('result');
-        const copyBtn = document.getElementById('copyBtn');
-        resultDiv.innerHTML = '';
-        
-        let textResult = `入職年份：${startYear}年\n進修周期列表：\n`;
-        let htmlResult = '';
-        
-        for (let i = 1; i <= 15; i++) {
-            let currentStart = startYear + (i - 1) * 3;
-            let currentEnd = currentStart + 3;
-            
-            let lineText = `第 ${i} 周期：${currentStart} 年 9 月 1 日 ～ ${currentEnd} 年 8 月 31 日`;
-            textResult += `${lineText}\n`;
-            
+
+        /*
+         * 將日期格式化為中文顯示格式。
+         */
+        function formatChineseDate(
+            year,
+            month,
+            day
+        ) {
+            return `${year}年${month}月${day}日`;
+        }
+
+        /*
+         * 按下計算按鈕。
+         */
+        calculateBtn.addEventListener(
+            'click',
+            calculateCycles
+        );
+
+        /*
+         * 在輸入欄按 Enter 鍵也可以開始計算。
+         */
+        startYearInput.addEventListener(
+            'keydown',
+            function (event) {
+                if (event.key === 'Enter') {
+                    calculateCycles();
+                }
+            }
+        );
+
+        /*
+         * 按下複製按鈕。
+         */
+        copyBtn.addEventListener(
+            'click',
+            copyResult
+        );
+
+        function calculateCycles() {
+            const startYearValue =
+                startYearInput.value.trim();
+
+            const startYear =
+                Number(startYearValue);
+
+            /*
+             * 驗證輸入年份。
+             */
+            if (
+                startYearValue === '' ||
+                !Number.isInteger(startYear) ||
+                startYear < 1900 ||
+                startYear > 2100
+            ) {
+                alert(
+                    '請輸入 1900 至 2100 之間的正確入職年份。'
+                );
+
+                startYearInput.focus();
+                return;
+            }
+
+            /*
+             * 每次計算時重新讀取裝置日期，
+             * 以取得當刻的目前學年。
+             */
+            const currentSchoolYear =
+                getCurrentSchoolYear();
+
+            const currentSchoolYearStart =
+                currentSchoolYear.startYear;
+
+            const currentSchoolYearEnd =
+                currentSchoolYear.endYear;
+
+            const currentSchoolYearLabel =
+                currentSchoolYear.label;
+
+            /*
+             * 計算目前學年距離入職學年的年數。
+             *
+             * 例如入職年份是 2014：
+             *
+             * 2014–2015 = 相差 0 年
+             * 2015–2016 = 相差 1 年
+             * 2016–2017 = 相差 2 年
+             * 2017–2018 = 相差 3 年
+             */
+            const elapsedYears =
+                currentSchoolYearStart - startYear;
+
+            let currentCycleNumber = null;
+            let currentYearInCycle = null;
+
+            let htmlResult = '';
+            let textResult =
+                `入職年份：${startYear}年\n`;
+
+            /*
+             * elapsedYears 大於或等於 0，
+             * 表示目前學年已經入職。
+             */
+            if (elapsedYears >= 0) {
+                currentCycleNumber =
+                    Math.floor(
+                        elapsedYears / YEARS_PER_CYCLE
+                    ) + 1;
+
+                currentYearInCycle =
+                    (
+                        elapsedYears %
+                        YEARS_PER_CYCLE
+                    ) + 1;
+
+                htmlResult += `
+                    <div class="current-cycle-summary">
+                        <span class="school-year">
+                            目前學年（${currentSchoolYearLabel}）
+                        </span>
+                        是你第
+                        <span class="cycle-highlight">
+                            ${currentCycleNumber}
+                        </span>
+                        進修周期的第
+                        <span class="year-highlight">
+                            ${currentYearInCycle}
+                        </span>
+                        年
+                    </div>
+                `;
+
+                textResult +=
+                    `目前學年（${currentSchoolYearLabel}）` +
+                    `是你第${currentCycleNumber}進修周期的` +
+                    `第${currentYearInCycle}年\n`;
+            } else {
+                /*
+                 * 入職年份在目前學年之後。
+                 */
+                htmlResult += `
+                    <div
+                        class="
+                            current-cycle-summary
+                            not-started-message
+                        "
+                    >
+                        目前學年為
+                        <span class="school-year">
+                            ${currentSchoolYearLabel}
+                        </span>，
+                        你所輸入的入職年份是
+                        <span class="cycle-highlight">
+                            ${startYear}
+                        </span>
+                        年，因此目前學年尚未入職。
+                    </div>
+                `;
+
+                textResult +=
+                    `目前學年：${currentSchoolYearLabel}\n` +
+                    `入職年份：${startYear}年\n` +
+                    `你在目前學年尚未入職\n`;
+            }
+
             htmlResult += `
-                <div class="cycle-item">
-                    <span class="cycle-name">第 ${i} 周期</span>
-                    <span>${currentStart}年9月1日 ～ ${currentEnd}年8月31日</span>
-                </div>
-            `;
-        }
-        
-        resultDiv.innerHTML = htmlResult;
-        resultDiv.style.display = 'block';
-        
-        window.copiedText = textResult;
-        copyBtn.style.display = 'block';
-    }
+                <h3 class="result-title">
+                    入職年份：${startYear} 年｜15 個進修周期
+                </h3>
 
-    function copyResult() {
-        if (!window.copiedText) return;
-        
-        navigator.clipboard.writeText(window.copiedText).then(() => {
-            alert('已成功複製周期列表！');
-        }).catch(err => {
-            alert('複製失敗，請手動選取複製');
-        });
-    }
-</script>
+                <div class="cycle-list">
+            `;
+
+            textResult += '\n進修周期列表：\n';
+
+            /*
+             * 產生 15 個進修周期。
+             */
+            for (
+                let cycleNumber = 1;
+                cycleNumber <=
+                    TOTAL_CYCLES_TO_DISPLAY;
+                cycleNumber++
+            ) {
+                /*
+                 * 每個周期為三年。
+                 *
+                 * 第 1 周期：
+                 * 入職年份 9 月 1 日至
+                 * 入職年份加 3 年的 8 月 31 日。
+                 */
+                const cycleStartYear =
+                    startYear +
+                    (
+                        cycleNumber - 1
+                    ) * YEARS_PER_CYCLE;
+
+                const cycleEndYear =
+                    cycleStartYear +
+                    YEARS_PER_CYCLE;
+
+                const cycleStartDate =
+                    formatChineseDate(
+                        cycleStartYear,
+                        9,
+                        1
+                    );
+
+                const cycleEndDate =
+                    formatChineseDate(
+                        cycleEndYear,
+                        8,
+                        31
+                    );
+
+                const isCurrentCycle =
+                    cycleNumber ===
+                    currentCycleNumber;
+
+                const lineText =
+                    `第 ${cycleNumber} 周期：` +
+                    `${cycleStartDate} ～ ` +
+                    `${cycleEndDate}`;
+
+                textResult += lineText;
+
+                if (isCurrentCycle) {
+                    textResult +=
+                        `（目前學年 ` +
+                        `${currentSchoolYearLabel} ` +
+                        `為本周期第 ` +
+                        `${currentYearInCycle} 年）`;
+                }
+
+                textResult += '\n';
+
+                htmlResult += `
+                    <div
+                        class="
+                            cycle-item
+                            ${
+                                isCurrentCycle
+                                    ? 'active-cycle'
+                                    : ''
+                            }
+                        "
+                    >
+                        <span class="cycle-name">
+                            第 ${cycleNumber} 周期
+
+                            ${
+                                isCurrentCycle
+                                    ? `
+                                        <span
+                                            class="active-label"
+                                        >
+                                            目前周期
+                                        </span>
+                                    `
+                                    : ''
+                            }
+                        </span>
+
+                        <span class="cycle-date">
+                            ${cycleStartDate}
+                            ～
+                            ${cycleEndDate}
+                        </span>
+                    </div>
+                `;
+            }
+
+            htmlResult += '</div>';
+
+            resultDiv.innerHTML =
+                htmlResult;
+
+            resultDiv.style.display =
+                'block';
+
+            copiedText =
+                textResult;
+
+            copyBtn.style.display =
+                'block';
+
+            /*
+             * 計算完成後捲動至結果位置。
+             */
+            resultDiv.scrollIntoView({
+                behavior: 'smooth',
+                block: 'start'
+            });
+        }
+
+        async function copyResult() {
+            if (!copiedText) {
+                alert('請先計算進修周期。');
+                return;
+            }
+
+            /*
+             * 優先使用現代瀏覽器的
+             * Clipboard API。
+             */
+            if (
+                navigator.clipboard &&
+                window.isSecureContext
+            ) {
+                try {
+                    await navigator.clipboard.writeText(
+                        copiedText
+                    );
+
+                    showCopySuccess();
+                    return;
+                } catch (error) {
+                    /*
+                     * 如果 Clipboard API 失敗，
+                     * 則繼續使用備用方法。
+                     */
+                }
+            }
+
+            /*
+             * 備用複製方法，適用於部分舊瀏覽器，
+             * 或直接開啟本機 HTML 檔案的情況。
+             */
+            const textArea =
+                document.createElement('textarea');
+
+            textArea.value =
+                copiedText;
+
+            textArea.setAttribute(
+                'readonly',
+                ''
+            );
+
+            textArea.style.position =
+                'fixed';
+
+            textArea.style.top =
+                '0';
+
+            textArea.style.left =
+                '-9999px';
+
+            textArea.style.opacity =
+                '0';
+
+            document.body.appendChild(
+                textArea
+            );
+
+            textArea.focus();
+            textArea.select();
+
+            try {
+                const successful =
+                    document.execCommand('copy');
+
+                if (successful) {
+                    showCopySuccess();
+                } else {
+                    throw new Error(
+                        'Copy command failed'
+                    );
+                }
+            } catch (error) {
+                alert(
+                    '複製失敗，請手動選取並複製結果。'
+                );
+            } finally {
+                document.body.removeChild(
+                    textArea
+                );
+            }
+        }
+
+        function showCopySuccess() {
+            const originalText =
+                copyBtn.textContent;
+
+            copyBtn.textContent =
+                '✓ 已成功複製';
+
+            copyBtn.disabled =
+                true;
+
+            window.setTimeout(
+                function () {
+                    copyBtn.textContent =
+                        originalText;
+
+                    copyBtn.disabled =
+                        false;
+                },
+                1800
+            );
+        }
+    </script>
 
 </body>
 </html>
